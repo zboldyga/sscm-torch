@@ -230,7 +230,7 @@ class TestBackedAndMultiShardInputs(unittest.TestCase):
             index=[f"b_{i}" for i in range(110)],
         )
 
-        with tempfile.TemporaryDirectory() as td_str:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td_str:
             td = Path(td_str)
             p_zarr_a = td / "shard_a.zarr"
             p_h5_b = td / "shard_b.h5ad"
@@ -251,6 +251,7 @@ class TestBackedAndMultiShardInputs(unittest.TestCase):
             assert ldr_sscm.cpu_matrix is not None
             self.assertEqual(ldr_sscm.cpu_matrix.store.c_heap_bytes, 0)
             self.assertLess(len(pickle.dumps(ldr_sscm.cpu_matrix)), 1024)
+            ldr_sscm.cpu_matrix.store.close()
 
             # 2. Backed `.zarr` and `csr_matrix` `.h5ad` default automatically to `shuffle_mode="block"`!
             for p_disk, exp_mat in [(p_zarr_a, raw_a.toarray()), (p_h5_csr, raw_b.toarray())]:
@@ -522,7 +523,7 @@ class TestPyTorchNativeDataLoaderIntegration(unittest.TestCase):
         raw_b, _ = _make_counts_and_norm(120, 32, seed=402)
         ref = np.vstack([raw_a.toarray(), raw_b.toarray()]).astype(np.float32)
 
-        with tempfile.TemporaryDirectory() as td_s:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td_s:
             td = Path(td_s)
             pz = td / "a.zarr"
             ps = td / "b.sscm"
@@ -548,6 +549,9 @@ class TestPyTorchNativeDataLoaderIntegration(unittest.TestCase):
                 np.testing.assert_allclose(xb.numpy(), ref[gids], rtol=1e-6, atol=0.0)
                 seen.extend(gids.tolist())
             self.assertEqual(sorted(seen), list(range(260)))
+            for sh in ldr._sscm_dataset._shards:
+                if isinstance(sh, sscm.SSCMMatrix):
+                    sh.store.close()
 
     def test_distributed_sampler_custom_batch_sampler_and_custom_collate(self) -> None:
         _, norm = _make_counts_and_norm(96, 20, seed=55)
