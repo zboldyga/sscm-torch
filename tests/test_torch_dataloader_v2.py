@@ -64,7 +64,7 @@ def _make_counts_and_norm(
     csr.sort_indices()
     csr_arr = csr.toarray()
     csr_arr[5, :] = 0  # explicit all-zero cell
-    raw = sscm.SSCMMatrix(sp.csr_matrix(csr_arr), dtype=np.int32)
+    raw = sscm.SSCMMatrix(sp.csr_matrix(csr_arr))
     rs = np.asarray(raw.sum(axis=1)).ravel().astype(np.float64)
     sf = np.where(rs > 0, 1e4 / np.maximum(rs, 1.0), 1.0)
     norm = np.log1p(raw.astype(np.float32) * sf[:, None]).astype(np.float32)

@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sscm-torch"
-version = "1.0.0"
+version = "0.1.0"
 description = "PyTorch Dataset and DataLoader integration for SSCM (Succinct Sparse Count Matrix)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [{ name = "Zach Boldyga" }]
 keywords = [
     "pytorch",
@@ -21,7 +22,7 @@ keywords = [
     "sscm",
 ]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
@@ -31,13 +32,13 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "sscm>=1.0.0",
+    "sscm>=0.1.0",
     "numpy>=1.26",
     "scipy>=1.14",
 ]
 
 [project.urls]
-Source = "https://github.com/zboldyga/sscm"
+Source = "https://github.com/zboldyga/sscm-torch"
 
 [project.optional-dependencies]
 torch = ["torch>=2.2"]
