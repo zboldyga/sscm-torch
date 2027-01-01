@@ -13,6 +13,7 @@ Designed so that:
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 import pickle
 import tempfile
@@ -20,6 +21,10 @@ import unittest
 
 import numpy as np
 import scipy.sparse as sp
+
+_LOCAL_EMU_H = Path(__file__).resolve().parent / "emu.h"
+if _LOCAL_EMU_H.is_file():
+    os.environ.setdefault("SSCM_EMU_H", str(_LOCAL_EMU_H))
 
 import sscm
 import sscm_torch

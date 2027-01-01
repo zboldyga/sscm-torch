@@ -25,8 +25,13 @@ jobs:
           twine check dist/*
 
       - name: Install built wheel and run pytest
+        shell: bash
         run: |
-          python -m pip install dist/*.whl ".[test]" "sscm[io]>=0.1.0"
+          shopt -s nullglob
+          wheels=(dist/*.whl)
+          test "${#wheels[@]}" -eq 1
+          python -m pip install "${wheels[0]}[test,torch]"
+          python -c "import sscm_torch; print(sscm_torch.__version__, sscm_torch.__file__)"
           python -m pytest -q tests
 
       - name: Upload distribution artifacts

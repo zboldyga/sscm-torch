@@ -42,7 +42,11 @@ Source = "https://github.com/zboldyga/sscm-torch"
 
 [project.optional-dependencies]
 torch = ["torch>=2.2"]
-test = ["pytest>=8"]
+test = [
+    "pytest>=8",
+    "sscm[io]>=0.1.0",
+    "pandas>=2.1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

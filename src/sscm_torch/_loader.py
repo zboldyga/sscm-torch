@@ -32,6 +32,7 @@ from ._tensor import (
     _import_torch,
     _PackedStreamPacket,
     _PipeSafeCollateWrapper,
+    _RawCSRBatch,
     _same_torch_device,
     _share_store_torch_memory,
     _SSCMWorkerInit,
@@ -1018,6 +1019,19 @@ class SSCMDataLoader(_DataLoaderBase):
         nb_flag = tdev is not None and tdev.type == "cuda"
 
         def _count_and_transfer_x(x: Any) -> tuple[Any, int, int]:
+            if isinstance(x, _RawCSRBatch):
+                c = int(x.shape[0])
+                if tdev is not None:
+                    if self._is_mps:
+                        raise NotImplementedError(
+                            "PyTorch MPS backend does not support sparse_csr_tensor; use mode='dense' or mode='tokens'"
+                        )
+                    ip_d = x.crow_indices.to(tdev, non_blocking=nb_flag)
+                    ix_d = x.col_indices.to(tdev, non_blocking=nb_flag)
+                    iv_d = x.values.to(tdev, non_blocking=nb_flag)
+                    nb = int(ip_d.nbytes + ix_d.nbytes + iv_d.nbytes)
+                    return torch.sparse_csr_tensor(ip_d, ix_d, iv_d, size=x.shape), c, nb
+                return torch.sparse_csr_tensor(x.crow_indices, x.col_indices, x.values, size=x.shape), c, 0
             if isinstance(x, TokenBatch):
                 c = int(x.lengths.shape[0]) if getattr(x.lengths, "ndim", 0) >= 1 else 1
                 if self._worker_emits_numpy and not isinstance(x.col_ids, torch.Tensor):

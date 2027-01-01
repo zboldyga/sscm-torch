@@ -305,22 +305,13 @@ class _PipeSafeCollateWrapper:
 
 
 def sscm_collate(batch: Any) -> Any:
-    """Default batch-passthrough & `_RawCSRBatch` unwrapper for `SSCMDataset` / `SSCMDataLoader`.
+    """Default batch-passthrough collate function for `SSCMDataset` / `SSCMDataLoader`.
 
     Top-level named function so `multiprocessing` `spawn` (macOS/Windows) and `forkserver`
     (Python 3.14+) pickle `SSCMDataLoader` cleanly without lambda pickling errors.
+    `_RawCSRBatch` and `_PackedStreamPacket` carriers remain intact across worker IPC and
+    `pin_memory` threads and are unwrapped in the main process by `SSCMDataLoader`.
     """
-    if isinstance(batch, _RawCSRBatch):
-        torch = _import_torch()
-        return torch.sparse_csr_tensor(
-            batch.crow_indices, batch.col_indices, batch.values, size=batch.shape
-        )
-    if isinstance(batch, tuple) and len(batch) == 2 and isinstance(batch[0], _RawCSRBatch):
-        torch = _import_torch()
-        csr_t = torch.sparse_csr_tensor(
-            batch[0].crow_indices, batch[0].col_indices, batch[0].values, size=batch[0].shape
-        )
-        return csr_t, batch[1]
     return batch
 
 
