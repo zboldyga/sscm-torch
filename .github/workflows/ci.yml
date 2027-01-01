@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 9 * * 1"
   workflow_dispatch:
 
 concurrency:
@@ -26,12 +28,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
+          cache: ${{ github.event_name != 'schedule' && 'pip' || '' }}
 
       - name: Install package and test dependencies
         run: |
           python -m pip install --upgrade pip "setuptools>=77" wheel
-          python -m pip install --no-build-isolation -e ".[test,torch]"
+          python -m pip install --upgrade --upgrade-strategy eager --no-build-isolation -e ".[test,torch]"
 
       - name: Run pytest suite
         run: python -m pytest -q tests
